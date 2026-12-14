@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#145da0" />
+  <meta name="description" content="Creá presupuestos rápidos para oficios y talleres en pesos argentinos." />
+  <title>Presupuestos Rápidos - Oficios y Talleres (ARS)</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --card: #fff;
+      --text: #1b2430;
+      --muted: #5b6676;
+      --border: #d7dee8;
+      --primary: #145da0;
+      --primary-dark: #0e467a;
+      --whatsapp: #1ea952;
+      --danger: #c62828;
+      --danger-bg: #fdecec;
+      --soft-blue: #eef5fc;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, .06);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding-bottom: 40px;
+      color: var(--text);
+      background: var(--bg);
+      font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    header {
+      padding: 18px 16px;
+      color: #fff;
+      text-align: center;
+      background: linear-gradient(135deg, #0e467a, #145da0);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
+    }
+    header h1 { margin: 0; font-size: 1.25rem; }
+    header p { margin: 4px 0 0; font-size: .85rem; opacity: .9; }
+    .container {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 680px;
+      margin: 14px auto 0;
+      padding: 0 12px;
+    }
+    .card {
+      padding: 16px;
+      background: var(--card);
+      border: 1px solid #e6ebf2;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 12px;
+      padding-bottom: 8px;
+      color: var(--primary-dark);
+      border-bottom: 1px solid #eef2f6;
+      font-size: 1.05rem;
+    }
+    .badge-req {
+      padding: 2px 8px;
+      color: var(--primary);
+      background: var(--soft-blue);
+      border-radius: 999px;
+      font-size: .72rem;
+    }
+    .field { min-width: 0; margin-bottom: 12px; }
+    .field:last-child { margin-bottom: 0; }
+    label { display: block; margin-bottom: 5px; font-size: .88rem; font-weight: 600; }
+    .req-star { color: var(--danger); }
+    input[type="text"], input[type="tel"], input[type="number"], input[type="date"], select, textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      color: var(--text);
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font: inherit;
+    }
+    input:focus, select:focus, textarea:focus { outline: 2px solid #145da044; border-color: var(--primary); }
+    textarea { min-height: 76px; resize: vertical; }
+    .input-error { background: #fffafa !important; border-color: var(--danger) !important; }
+    .error-msg { display: none; margin-top: 4px; color: var(--danger); font-size: .8rem; }
+    .error-msg.visible { display: block; }
+    .grid-2, .modality-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: .8fr 1fr 1.2fr; gap: 8px; }
+    .modality-option { position: relative; }
+    .modality-option input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .modality-label {
+      display: flex;
+      min-height: 50px;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 10px;
+      color: var(--muted);
+      background: #fafbfd;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: .88rem;
+      text-align: center;
+      cursor: pointer;
+    }
+    .modality-option input:focus-visible + .modality-label { outline: 2px solid var(--primary); }
+    .modality-option input:checked + .modality-label {
+      color: var(--primary-dark);
+      background: var(--soft-blue);
+      border-color: var(--primary);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+    .info-banner {
+      padding: 10px 12px;
+      color: #7c5400;
+      background: #fff8e6;
+      border: 1px solid #f5dca4;
+      border-radius: 9px;
+      font-size: .88rem;
+    }
+    .materials-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px; }
+    .material-item { padding: 12px; background: #fafcff; border: 1.5px solid #e1e7ef; border-radius: 10px; }
+    .material-item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .material-index { color: var(--primary); font-size: .82rem; font-weight: 700; text-transform: uppercase; }
+    .btn-remove {
+      padding: 6px 10px;
+      color: var(--danger);
+      background: var(--danger-bg);
+      border: 0;
+      border-radius: 7px;
+      font-size: .82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .item-subtotal { margin-top: 8px; font-size: .88rem; font-weight: 700; text-align: right; }
+    .btn {
+      display: inline-flex;
+      width: 100%;
+      min-height: 46px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border: 0;
+      border-radius: 10px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-add { color: var(--primary-dark); background: var(--soft-blue); border: 1.5px dashed var(--primary); }
+    .btn-whatsapp { min-height: 52px; color: #fff; background: var(--whatsapp); box-shadow: 0 3px 10px #1ea95247; }
+    .btn-whatsapp-direct { margin-top: 8px; color: #fff; background: #128c7e; }
+    .btn-secondary { margin-top: 8px; color: var(--text); background: #edf1f7; font-weight: 600; }
+    button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .preview-box { padding: 14px; background: #f8fafc; border: 1.5px solid #cfd9e6; border-radius: 10px; }
+    .preview-emisor { margin-bottom: 12px; padding: 10px 12px; background: #fff; border-left: 4px solid var(--primary); border-radius: 6px; }
+    .preview-emisor-name { font-size: 1.05rem; font-weight: 800; }
+    .preview-emisor-meta { margin-top: 2px; color: var(--primary-dark); font-size: .9rem; font-weight: 600; }
+    .preview-emisor-tel { margin-top: 4px; color: #0b5327; font-weight: 700; }
+    .preview-row { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px dashed #e1e7ef; font-size: .9rem; }
+    .preview-row:last-child { border-bottom: 0; }
+    .preview-section-title { margin: 12px 0 6px; color: var(--muted); font-size: .82rem; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; }
+    .preview-total { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding: 12px; color: #fff; background: var(--primary-dark); border-radius: 8px; font-size: 1.12rem; font-weight: 800; }
+    .preview-validity { margin-top: 10px; color: var(--muted); font-size: .86rem; font-weight: 600; text-align: center; }
+    .helper-text { margin-top: 4px; color: var(--muted); font-size: .78rem; }
+    .toast {
+      position: fixed;
+      z-index: 999;
+      bottom: 20px;
+      left: 50%;
+      max-width: 90%;
+      padding: 12px 18px;
+      color: #fff;
+      background: #1b2430;
+      border-radius: 10px;
+      box-shadow: 0 6px 18px #0003;
+      opacity: 0;
+      text-align: center;
+      transform: translate(-50%, 80px);
+      transition: all .25s ease;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .hidden { display: none !important; }
+    @media (max-width: 420px) {
+      .grid-3 { grid-template-columns: 1fr 1fr; }
+      .grid-3 .field:first-child { grid-column: 1 / -1; }
+      .modality-group { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Presupuestos Rápidos</h1>
+    <p>Oficios y Talleres • Pesos Argentinos (ARS)</p>
+  </header>
+  <main class="container">
+    <section class="card" id="sec-emisor">
+      <h2 class="card-title">1. Tus Datos (Emisor) <span class="badge-req">Obligatorio</span></h2>
+      <div class="field">
+        <label for="emisorNombre">Nombre y apellido o Empresa / Taller <span class="req-star">*</span></label>
+        <input type="text" id="emisorNombre" placeholder="Ej: Juan Pérez o Taller El Rayo" autocomplete="name" />
+        <div class="error-msg" id="err-emisorNombre">Ingresá tu nombre o el nombre de tu empresa/taller.</div>
+      </div>
+      <div class="field">
+        <label for="emisorTelefono">Teléfono de contacto <span class="req-star">*</span></label>
+        <input type="tel" id="emisorTelefono" placeholder="Ej: 362 455-1234" autocomplete="tel" />
+        <div class="error-msg" id="err-emisorTelefono">Ingresá un teléfono de contacto.</div>
+      </div>
+      <div class="field">
+        <label for="emisorOficio">Especialidad / Oficio <span class="req-star">*</span></label>
+        <select id="emisorOficio">
+          <option value="" selected disabled>-- Seleccioná tu especialidad --</option>
+          <option>Construcción general</option><option>Albañilería</option>
+          <option>Construcción en seco</option><option>Carpintería</option><option>Pintura</option>
+          <option>Herrería / Soldadura</option><option>Techos</option><option>Tapicería</option>
+          <option>Costura</option><option>Plomería</option><option>Electricidad</option><option>Otros</option>
+        </select>
+        <div class="error-msg" id="err-emisorOficio">Seleccioná una especialidad u oficio.</div>
+      </div>
+      <div class="field hidden" id="campoOtroOficio">
+        <label for="emisorOtroOficio">Especificar rubro / especialidad <span class="req-star">*</span></label>
+        <input type="text" id="emisorOtroOficio" placeholder="Ej: Refrigeración, Vidriería, Jardinería..." />
+        <div class="error-msg" id="err-emisorOtroOficio">Escribí tu rubro para mostrarlo en el presupuesto.</div>
+      </div>
+      <div class="helper-text">Tus datos quedan guardados en este celular para futuros presupuestos.</div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">2. Fecha, Cliente y Modalidad</h2>
+      <div class="grid-2">
+        <div class="field"><label for="fechaEmision">Fecha de emisión</label><input type="date" id="fechaEmision" /></div>
+        <div class="field"><label for="clienteNombre">Cliente (opcional)</label><input type="text" id="clienteNombre" placeholder="Ej: María Gómez" /></div>
+      </div>
+      <div class="field">
+        <label>Modalidad del presupuesto</label>
+        <div class="modality-group">
+          <div class="modality-option"><input type="radio" name="modalidad" id="modConMateriales" value="con_materiales" checked /><label class="modality-label" for="modConMateriales">Con materiales + mano de obra</label></div>
+          <div class="modality-option"><input type="radio" name="modalidad" id="modSoloManoObra" value="solo_mano_obra" /><label class="modality-label" for="modSoloManoObra">Solo mano de obra</label></div>
+        </div>
+      </div>
+      <div class="info-banner hidden" id="bannerSoloManoObra">Modalidad <strong>Solo mano de obra</strong>: los materiales corren por cuenta del cliente.</div>
+    </section>
+
+    <section class="card" id="sec-materiales">
+      <h2 class="card-title">3. Materiales</h2>
+      <div class="materials-list" id="materialsList"></div>
+      <button type="button" class="btn btn-add" id="btnAddMaterial">+ Agregar material / ítem</button>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title" id="tituloManoObra">4. Mano de Obra y Validez</h2>
+      <div class="field">
+        <label for="manoObraDetalle">Detalle del trabajo / Mano de obra</label>
+        <textarea id="manoObraDetalle" placeholder="Ej: Colocación de revestimiento, sellado y limpieza final..."></textarea>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label for="manoObraCosto">Costo mano de obra ($ ARS)</label><input type="number" id="manoObraCosto" min="0" step="any" inputmode="decimal" placeholder="0" /></div>
+        <div class="field">
+          <label for="validez">Validez del presupuesto</label>
+          <select id="validez">
+            <option>Válido por 48 horas</option><option>Válido por 3 días</option>
+            <option selected>Válido por 7 días</option><option>Válido por 10 días</option>
+            <option>Válido por 15 días</option><option>Válido por 30 días</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Vista Previa del Resumen</h2>
+      <div class="preview-box" id="previewBox" aria-live="polite"></div>
+      <div style="margin-top:14px">
+        <button type="button" class="btn btn-whatsapp" id="btnCopiarWhatsApp">Copiar presupuesto para WhatsApp</button>
+        <button type="button" class="btn btn-whatsapp-direct" id="btnEnviarWhatsApp">Abrir directo en WhatsApp</button>
+        <button type="button" class="btn btn-secondary" id="btnLimpiarTrabajo">Nuevo presupuesto (mantener mis datos)</button>
+      </div>
+    </section>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'presupuestos_emisor_v1';
+      const UNIDADES = ['unidad', 'm²', 'metro lineal', 'metro', 'bolsa', 'placa', 'jornada'];
+      const $ = (id) => document.getElementById(id);
+      const el = {
+        nombre: $('emisorNombre'), telefono: $('emisorTelefono'), oficio: $('emisorOficio'),
+        otro: $('emisorOtroOficio'), campoOtro: $('campoOtroOficio'), fecha: $('fechaEmision'),
+        cliente: $('clienteNombre'), conMateriales: $('modConMateriales'), soloMano: $('modSoloManoObra'),
+        bannerSoloMano: $('bannerSoloManoObra'), secMateriales: $('sec-materiales'),
+        lista: $('materialsList'), detalle: $('manoObraDetalle'), costo: $('manoObraCosto'),
+        validez: $('validez'), preview: $('previewBox'), toast: $('toast')
+      };
+      let materiales = [];
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, (char) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[char]);
+      }
+
+      function formatARS(value) {
+        const number = Number(value);
+        const amount = Number.isFinite(number) ? number : 0;
+        const hasCents = Math.round(amount * 100) % 100 !== 0;
+        return '$ ' + amount.toLocaleString('es-AR', {
+          minimumFractionDigits: hasCents ? 2 : 0,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function numberValue(value) {
+        const number = Number.parseFloat(value);
+        return Number.isFinite(number) && number > 0 ? number : 0;
+      }
+
+      function showToast(message) {
+        el.toast.textContent = message;
+        el.toast.classList.add('show');
+        clearTimeout(showToast.timer);
+        showToast.timer = setTimeout(() => el.toast.classList.remove('show'), 2800);
+      }
+
+      function setToday() {
+        const today = new Date();
+        el.fecha.value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+      }
+
+      function dateText() {
+        if (!el.fecha.value) return new Date().toLocaleDateString('es-AR');
+        const [year, month, day] = el.fecha.value.split('-');
+        return `${day}/${month}/${year}`;
+      }
+
+      function specialtyText() {
+        return el.oficio.value === 'Otros' ? (el.otro.value.trim() || 'Otros') : el.oficio.value;
+      }
+
+      function saveIssuer() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            nombre: el.nombre.value,
+            telefono: el.telefono.value,
+            oficio: el.oficio.value,
+            otroOficio: el.otro.value
+          }));
+        } catch {
+          showToast('No se pudieron guardar tus datos en este dispositivo.');
+        }
+      }
+
+      function loadIssuer() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (!saved) return;
+          const data = JSON.parse(saved);
+          if (typeof data.nombre === 'string') el.nombre.value = data.nombre;
+          if (typeof data.telefono === 'string') el.telefono.value = data.telefono;
+          if (typeof data.oficio === 'string') el.oficio.value = data.oficio;
+          if (typeof data.otroOficio === 'string') el.otro.value = data.otroOficio;
+        } catch {
+          showToast('No se pudieron recuperar los datos guardados.');
+        }
+      }
+
+      function toggleOtherSpecialty() {
+        const visible = el.oficio.value === 'Otros';
+        el.campoOtro.classList.toggle('hidden', !visible);
+        if (!visible) clearError(el.otro, 'err-emisorOtroOficio');
+      }
+
+      function toggleModality() {
+        const withMaterials = el.conMateriales.checked;
+        el.secMateriales.classList.toggle('hidden', !withMaterials);
+        el.bannerSoloMano.classList.toggle('hidden', withMaterials);
+        $('tituloManoObra').textContent = withMaterials ? '4. Mano de Obra y Validez' : '3. Mano de Obra y Validez';
+        renderPreview();
+      }
+
+      function materialTotal(item) {
+        return numberValue(item.cantidad) * numberValue(item.precio);
+      }
+
+      function addMaterial() {
+        materiales.push({ descripcion: '', cantidad: '1', unidad: 'unidad', precio: '' });
+        renderMaterials();
+        renderPreview();
+        el.lista.querySelector('.mat-desc:last-of-type')?.focus();
+      }
+
+      function removeMaterial(index) {
+        materiales.splice(index, 1);
+        if (materiales.length === 0) materiales.push({ descripcion: '', cantidad: '1', unidad: 'unidad', precio: '' });
+        renderMaterials();
+        renderPreview();
+      }
+
+      function renderMaterials() {
+        el.lista.replaceChildren();
+        materiales.forEach((item, index) => {
+          const card = document.createElement('div');
+          card.className = 'material-item';
+          const header = document.createElement('div');
+          header.className = 'material-item-header';
+          const title = document.createElement('span');
+          title.className = 'material-index';
+          title.textContent = `Ítem #${index + 1}`;
+          const remove = document.createElement('button');
+          remove.type = 'button';
+          remove.className = 'btn-remove';
+          remove.textContent = 'Quitar';
+          remove.setAttribute('aria-label', `Quitar ítem ${index + 1}`);
+          remove.addEventListener('click', () => removeMaterial(index));
+          header.append(title, remove);
+
+          const descriptionField = document.createElement('div');
+          descriptionField.className = 'field';
+          const descriptionLabel = document.createElement('label');
+          descriptionLabel.textContent = 'Descripción';
+          const description = document.createElement('input');
+          description.type = 'text';
+          description.className = 'mat-desc';
+          description.placeholder = 'Ej: Cemento, reparación de puerta...';
+          description.value = item.descripcion;
+          descriptionLabel.append(description);
+          descriptionField.append(descriptionLabel);
+
+          const grid = document.createElement('div');
+          grid.className = 'grid-3';
+          const quantity = document.createElement('input');
+          quantity.type = 'number';
+          quantity.min = '0';
+          quantity.step = 'any';
+          quantity.inputMode = 'decimal';
+          quantity.value = item.cantidad;
+          quantity.setAttribute('aria-label', `Cantidad del ítem ${index + 1}`);
+          const unit = document.createElement('select');
+          unit.setAttribute('aria-label', `Unidad del ítem ${index + 1}`);
+          UNIDADES.forEach((name) => {
+            const option = document.createElement('option');
+            option.value = name;
+            option.textContent = name;
+            unit.append(option);
+          });
+          unit.value = item.unidad;
+          const price = document.createElement('input');
+          price.type = 'number';
+          price.min = '0';
+          price.step = 'any';
+          price.inputMode = 'decimal';
+          price.placeholder = '0';
+          price.value = item.precio;
+          price.setAttribute('aria-label', `Precio unitario del ítem ${index + 1} en ARS`);
+          [quantity, unit, price].forEach((input) => {
+            const field = document.createElement('div');
+            field.className = 'field';
+            const label = document.createElement('label');
+            label.textContent = input === quantity ? 'Cantidad' : input === unit ? 'Unidad' : 'Precio unitario ($)';
+            label.append(input);
+            field.append(label);
+            grid.append(field);
+          });
+
+          const subtotal = document.createElement('div');
+          subtotal.className = 'item-subtotal';
+          const update = () => {
+            subtotal.textContent = `Subtotal: ${formatARS(materialTotal(item))}`;
+            renderPreview();
+          };
+          description.addEventListener('input', () => { item.descripcion = description.value; renderPreview(); });
+          quantity.addEventListener('input', () => { item.cantidad = quantity.value; update(); });
+          unit.addEventListener('change', () => { item.unidad = unit.value; renderPreview(); });
+          price.addEventListener('input', () => { item.precio = price.value; update(); });
+          update();
+          card.append(header, descriptionField, grid, subtotal);
+          el.lista.append(card);
+        });
+      }
+
+      function renderPreview() {
+        const withMaterials = el.conMateriales.checked;
+        const issuerName = el.nombre.value.trim() || 'Tu nombre o taller';
+        const issuerPhone = el.telefono.value.trim() || 'Tu teléfono';
+        const specialty = specialtyText() || 'Tu especialidad';
+        const labor = numberValue(el.costo.value);
+        const materialSum = withMaterials ? materiales.reduce((sum, item) => sum + materialTotal(item), 0) : 0;
+        const total = labor + materialSum;
+        const materialRows = withMaterials ? materiales.map((item, index) => {
+          const description = item.descripcion.trim() || `Ítem #${index + 1}`;
+          return `<div class="preview-row"><span>${escapeHtml(description)} (${escapeHtml(item.cantidad || '0')} ${escapeHtml(item.unidad)})</span><strong>${formatARS(materialTotal(item))}</strong></div>`;
+        }).join('') : '';
+        const laborDetail = el.detalle.value.trim();
+        el.preview.innerHTML = `
+          <div class="preview-emisor">
+            <div class="preview-emisor-name">${escapeHtml(issuerName)}</div>
+            <div class="preview-emisor-meta">${escapeHtml(specialty)}</div>
+            <div class="preview-emisor-tel">${escapeHtml(issuerPhone)}</div>
+          </div>
+          <div class="preview-row"><span>Fecha</span><strong>${escapeHtml(dateText())}</strong></div>
+          ${el.cliente.value.trim() ? `<div class="preview-row"><span>Cliente</span><strong>${escapeHtml(el.cliente.value.trim())}</strong></div>` : ''}
+          ${withMaterials ? `<div class="preview-section-title">Materiales e ítems</div>${materialRows}` : '<div class="preview-row"><span>Materiales</span><strong>A cargo del cliente</strong></div>'}
+          <div class="preview-section-title">Mano de obra</div>
+          ${laborDetail ? `<div class="preview-row"><span>${escapeHtml(laborDetail)}</span><strong>${formatARS(labor)}</strong></div>` : `<div class="preview-row"><span>Mano de obra</span><strong>${formatARS(labor)}</strong></div>`}
+          <div class="preview-total"><span>Total</span><span>${formatARS(total)}</span></div>
+          <div class="preview-validity">${escapeHtml(el.validez.value)}</div>`;
+      }
+
+      function clearError(input, errorId) {
+        input.classList.remove('input-error');
+        $(errorId).classList.remove('visible');
+        input.removeAttribute('aria-invalid');
+      }
+
+      function setError(input, errorId) {
+        input.classList.add('input-error');
+        input.setAttribute('aria-invalid', 'true');
+        $(errorId).classList.add('visible');
+      }
+
+      function validateIssuer() {
+        const checks = [
+          [el.nombre, 'err-emisorNombre', Boolean(el.nombre.value.trim())],
+          [el.telefono, 'err-emisorTelefono', Boolean(el.telefono.value.trim())],
+          [el.oficio, 'err-emisorOficio', Boolean(el.oficio.value)],
+          [el.otro, 'err-emisorOtroOficio', el.oficio.value !== 'Otros' || Boolean(el.otro.value.trim())]
+        ];
+        let firstInvalid = null;
+        checks.forEach(([input, errorId, valid]) => {
+          if (valid) clearError(input, errorId);
+          else {
+            setError(input, errorId);
+            firstInvalid ||= input;
+          }
+        });
+        if (firstInvalid) {
+          firstInvalid.focus();
+          $('sec-emisor').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          showToast('Completá los datos obligatorios para compartir el presupuesto.');
+          return false;
+        }
+        return true;
+      }
+
+      function quoteText() {
+        const withMaterials = el.conMateriales.checked;
+        const lines = [
+          'PRESUPUESTO',
+          `${el.nombre.value.trim()} — ${specialtyText()}`,
+          `Contacto: ${el.telefono.value.trim()}`,
+          `Fecha: ${dateText()}`
+        ];
+        if (el.cliente.value.trim()) lines.push(`Cliente: ${el.cliente.value.trim()}`);
+        lines.push('', withMaterials ? 'MATERIALES / ÍTEMS' : 'Materiales a cargo del cliente');
+        if (withMaterials) {
+          materiales.forEach((item, index) => {
+            const description = item.descripcion.trim() || `Ítem #${index + 1}`;
+            lines.push(`• ${description}: ${item.cantidad || '0'} ${item.unidad} × ${formatARS(numberValue(item.precio))} = ${formatARS(materialTotal(item))}`);
+          });
+        }
+        lines.push('', `Mano de obra${el.detalle.value.trim() ? ` — ${el.detalle.value.trim()}` : ''}: ${formatARS(numberValue(el.costo.value))}`);
+        const total = (withMaterials ? materiales.reduce((sum, item) => sum + materialTotal(item), 0) : 0) + numberValue(el.costo.value);
+        lines.push('', `TOTAL: ${formatARS(total)}`, el.validez.value);
+        return lines.join('\n');
+      }
+
+      async function copyQuote() {
+        if (!validateIssuer()) return;
+        const text = quoteText();
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast('Presupuesto copiado. Ya podés pegarlo en WhatsApp.');
+        } catch {
+          const copyArea = document.createElement('textarea');
+          copyArea.value = text;
+          copyArea.setAttribute('readonly', '');
+          copyArea.style.position = 'fixed';
+          copyArea.style.opacity = '0';
+          document.body.append(copyArea);
+          copyArea.select();
+          const copied = document.execCommand('copy');
+          copyArea.remove();
+          if (copied) showToast('Presupuesto copiado. Ya podés pegarlo en WhatsApp.');
+          else showToast('No se pudo copiar. Revisá los permisos del navegador.');
+        }
+      }
+
+      function openWhatsApp() {
+        if (!validateIssuer()) return;
+        const url = `https://wa.me/?text=${encodeURIComponent(quoteText())}`;
+        const opened = window.open(url, '_blank');
+        if (opened) opened.opener = null;
+        else showToast('El navegador bloqueó la ventana de WhatsApp. Permití las ventanas emergentes para continuar.');
+      }
+
+      function resetQuote() {
+        el.cliente.value = '';
+        el.detalle.value = '';
+        el.costo.value = '';
+        el.validez.value = 'Válido por 7 días';
+        el.conMateriales.checked = true;
+        el.soloMano.checked = false;
+        setToday();
+        materiales = [{ descripcion: '', cantidad: '1', unidad: 'unidad', precio: '' }];
+        renderMaterials();
+        toggleModality();
+        renderPreview();
+        showToast('Listo para crear un nuevo presupuesto.');
+      }
+
+      setToday();
+      loadIssuer();
+      toggleOtherSpecialty();
+      materiales = [{ descripcion: '', cantidad: '1', unidad: 'unidad', precio: '' }];
+      renderMaterials();
+      toggleModality();
+
+      [el.nombre, el.telefono, el.oficio, el.otro].forEach((input) => {
+        input.addEventListener('input', () => {
+          saveIssuer();
+          renderPreview();
+          const error = $(`err-${input.id}`);
+          if (error && input.value.trim()) clearError(input, error.id);
+        });
+      });
+      el.oficio.addEventListener('change', () => { toggleOtherSpecialty(); saveIssuer(); renderPreview(); });
+      [el.fecha, el.cliente, el.detalle, el.costo, el.validez].forEach((input) => {
+        input.addEventListener('input', renderPreview);
+        input.addEventListener('change', renderPreview);
+      });
+      el.conMateriales.addEventListener('change', toggleModality);
+      el.soloMano.addEventListener('change', toggleModality);
+      $('btnAddMaterial').addEventListener('click', addMaterial);
+      $('btnCopiarWhatsApp').addEventListener('click', copyQuote);
+      $('btnEnviarWhatsApp').addEventListener('click', openWhatsApp);
+      $('btnLimpiarTrabajo').addEventListener('click', resetQuote);
+    })();
+  </script>
+</body>
+</html>
