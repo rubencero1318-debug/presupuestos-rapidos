@@ -288,7 +288,30 @@
   <script>
     (() => {
       const STORAGE_KEY = 'presupuestos_emisor_v1';
-      const UNIDADES = ['unidad', 'm²', 'metro lineal', 'metro', 'bolsa', 'placa', 'jornada'];
+      const UNIDADES = [
+        { value: 'u.', label: 'Unidad (u.)' },
+        { value: 'm', label: 'Metro (m)' },
+        { value: 'ml', label: 'Metro lineal (ml)' },
+        { value: 'm²', label: 'Metro cuadrado (m²)' },
+        { value: 'm³', label: 'Metro cúbico (m³)' },
+        { value: 'cm', label: 'Centímetro (cm)' },
+        { value: 'mm', label: 'Milímetro (mm)' },
+        { value: 'kg', label: 'Kilogramo (kg)' },
+        { value: 'gr', label: 'Gramo (gr)' },
+        { value: 'lt', label: 'Litro (lt)' },
+        { value: 'bolsa', label: 'Bolsa' },
+        { value: 'caja', label: 'Caja' },
+        { value: 'paquete', label: 'Paquete' },
+        { value: 'rollo', label: 'Rollo' },
+        { value: 'placa', label: 'Placa / Plancha' },
+        { value: 'barra', label: 'Barra / Caño' },
+        { value: 'tira', label: 'Tira / Tramo' },
+        { value: 'lata', label: 'Lata / Balde' },
+        { value: 'kit', label: 'Juego / Kit' },
+        { value: 'par', label: 'Par' },
+        { value: 'docena', label: 'Docena' },
+        { value: 'gl.', label: 'Global (gl.)' }
+      ];
       const $ = (id) => document.getElementById(id);
       const el = {
         nombre: $('emisorNombre'), telefono: $('emisorTelefono'), oficio: $('emisorOficio'),
@@ -389,7 +412,7 @@
       }
 
       function addMaterial() {
-        materiales.push({ descripcion: '', cantidad: '1', unidad: 'unidad', precio: '' });
+        materiales.push({ descripcion: '', cantidad: '1', unidad: 'u.', precio: '' });
         renderMaterials();
         renderPreview();
         el.lista.querySelector('.mat-desc:last-of-type')?.focus();
@@ -397,7 +420,7 @@
 
       function removeMaterial(index) {
         materiales.splice(index, 1);
-        if (materiales.length === 0) materiales.push({ descripcion: '', cantidad: '1', unidad: 'unidad', precio: '' });
+        if (materiales.length === 0) materiales.push({ descripcion: '', cantidad: '1', unidad: 'u.', precio: '' });
         renderMaterials();
         renderPreview();
       }
@@ -443,10 +466,10 @@
           quantity.setAttribute('aria-label', `Cantidad del ítem ${index + 1}`);
           const unit = document.createElement('select');
           unit.setAttribute('aria-label', `Unidad del ítem ${index + 1}`);
-          UNIDADES.forEach((name) => {
+          UNIDADES.forEach(({ value, label }) => {
             const option = document.createElement('option');
-            option.value = name;
-            option.textContent = name;
+            option.value = value;
+            option.textContent = label;
             unit.append(option);
           });
           unit.value = item.unidad;
@@ -607,7 +630,7 @@
         el.conMateriales.checked = true;
         el.soloMano.checked = false;
         setToday();
-        materiales = [{ descripcion: '', cantidad: '1', unidad: 'unidad', precio: '' }];
+        materiales = [{ descripcion: '', cantidad: '1', unidad: 'u.', precio: '' }];
         renderMaterials();
         toggleModality();
         renderPreview();
@@ -617,7 +640,7 @@
       setToday();
       loadIssuer();
       toggleOtherSpecialty();
-      materiales = [{ descripcion: '', cantidad: '1', unidad: 'unidad', precio: '' }];
+      materiales = [{ descripcion: '', cantidad: '1', unidad: 'u.', precio: '' }];
       renderMaterials();
       toggleModality();
 
